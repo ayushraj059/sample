@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Breast Cancer Detection (5 Features)</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Breast Cancer Detection</h1>
+        <form id="cancerForm">
+            <div class="form-group">
+                <label>Mean Radius (6-28 µm):</label>
+                <input type="number" step="0.01" id="mean_radius" placeholder="e.g., 12.34" required>
+            </div>
+            <div class="form-group">
+                <label>Mean Texture (9-40):</label>
+                <input type="number" step="0.01" id="mean_texture" placeholder="e.g., 18.45" required>
+            </div>
+            <div class="form-group">
+                <label>Mean Perimeter (40-190 µm):</label>
+                <input type="number" step="0.01" id="mean_perimeter" placeholder="e.g., 78.34" required>
+            </div>
+            <div class="form-group">
+                <label>Mean Area (140-2500 µm²):</label>
+                <input type="number" step="0.01" id="mean_area" placeholder="e.g., 450.0" required>
+            </div>
+            <div class="form-group">
+                <label>Mean Smoothness (0.05-0.15):</label>
+                <input type="number" step="0.0001" id="mean_smoothness" placeholder="e.g., 0.08" required>
+            </div>
+            <button type="submit">Predict</button>
+        </form>
+        <div id="result" class="hidden">
+            <h2>Diagnosis: <span id="diagnosis"></span></h2>
+            <p>Confidence: <span id="confidence"></span>%</p>
+        </div>
+    </div>
+    <script>
+        document.getElementById('cancerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                mean_radius: document.getElementById('mean_radius').value,
+                mean_texture: document.getElementById('mean_texture').value,
+                mean_perimeter: document.getElementById('mean_perimeter').value,
+                mean_area: document.getElementById('mean_area').value,
+                mean_smoothness: document.getElementById('mean_smoothness').value
+            };
+
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+
+            if (result.error) {
+                alert("Error: " + result.error);
+            } else {
+                document.getElementById('diagnosis').textContent = result.diagnosis;
+                document.getElementById('confidence').textContent = result.confidence;
+                document.getElementById('result').classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
